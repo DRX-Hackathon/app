@@ -1,0 +1,114 @@
+[
+  {
+    "id": "hydrate",
+    "title": "Beber água (TESTE)",
+    "description": "Beba água agora. Meta de hoje: {{calculatedAmount}}.",
+    "timerMinutes": 0.5,
+    "decayPercentage": 6,
+    "increasePercentage": 12,
+    "ageGroups": ["60-70", "70-80", "80+"],
+    "calculate": "function(user) { let base = user.weight * 38; if (user.age > 80) base *= 0.75; if (user.conditions.includes('diabetes') || user.conditions.includes('hipertensao')) base += 800; if (user.conditions.includes('insuficiencia_cardiaca')) base = Math.max(1400, base - 700); return Math.round(base) + ' ml'; }"
+  },
+  {
+    "id": "walk",
+    "title": "Caminhada leve (TESTE)",
+    "description": "Caminhe por {{calculatedDuration}} minutos. Desbloqueado se vitalidade ≥80%.",
+    "timerMinutes": 2,
+    "decayPercentage": 8,
+    "increasePercentage": 15,
+    "ageGroups": ["60-70", "70-80"],
+    "maxWeightKg": 100,
+    "minVitality": 80,
+    "calculate": "function(user) { let duration = 18; if (user.ageGroup === '80+') duration = 12; if (user.weight > 90) duration = 14; if (user.conditions.includes('artrite') || user.conditions.includes('hipertensao')) { duration -= 6; return duration + ' min (ritmo lento, com pausas)'; } return duration + ' min'; }"
+  },
+  {
+    "id": "stretch",
+    "title": "Alongamento (TESTE)",
+    "description": "Faça alongamentos suaves agora.",
+    "timerMinutes": 1.5,
+    "decayPercentage": 5,
+    "increasePercentage": 10,
+    "ageGroups": ["60-70", "70-80", "80+"]
+  },
+  {
+    "id": "blood-pressure-check",
+    "title": "Medição de pressão (TESTE)",
+    "description": "Meça sua pressão agora. {{frequency}} recomendada.",
+    "timerMinutes": 1,
+    "decayPercentage": 9,
+    "increasePercentage": 14,
+    "conditionsAny": ["hypertension"],
+    "calculate": "function(user) { if (user.conditions.includes('hipertensao')) return '3x ao dia (teste acelerado)'; return '1x ao dia'; }"
+  },
+  {
+    "id": "glucose-check",
+    "title": "Controle de glicose (TESTE)",
+    "description": "Meça sua glicose agora. {{frequency}} recomendada.",
+    "timerMinutes": 1.2,
+    "decayPercentage": 10,
+    "increasePercentage": 16,
+    "conditionsAny": ["diabetes"],
+    "calculate": "function(user) { if (user.conditions.includes('diabetes')) return '3-5x ao dia (teste acelerado)'; return 'Não necessário'; }"
+  },
+  {
+    "id": "breathing",
+    "title": "Respiração guiada (TESTE)",
+    "description": "Respire profundamente por alguns minutos.",
+    "timerMinutes": 2.5,
+    "decayPercentage": 5,
+    "increasePercentage": 10,
+    "ageGroups": ["70-80", "80+"]
+  },
+  {
+    "id": "rest-break",
+    "title": "Pausa de descanso (TESTE)",
+    "description": "Relaxe por {{calculatedDuration}} minutos.",
+    "timerMinutes": 2,
+    "decayPercentage": 6,
+    "increasePercentage": 12,
+    "variants": [
+      {
+        "ageGroups": ["60-70"],
+        "hasConditions": false,
+        "timerMinutes": 2.5,
+        "calculatedDuration": "25-35 min"
+      },
+      {
+        "ageGroups": ["70-80"],
+        "hasConditions": false,
+        "timerMinutes": 2,
+        "calculatedDuration": "25 min"
+      },
+      {
+        "ageGroups": ["80+"],
+        "hasConditions": false,
+        "timerMinutes": 1.8,
+        "calculatedDuration": "30-40 min"
+      },
+      {
+        "ageGroups": ["60-70"],
+        "hasConditions": true,
+        "timerMinutes": 1.5,
+        "decayPercentage": 8,
+        "increasePercentage": 14,
+        "calculatedDuration": "20-25 min"
+      },
+      {
+        "ageGroups": ["70-80"],
+        "hasConditions": true,
+        "timerMinutes": 1.2,
+        "decayPercentage": 9,
+        "increasePercentage": 15,
+        "calculatedDuration": "18-22 min"
+      },
+      {
+        "ageGroups": ["80+"],
+        "hasConditions": true,
+        "timerMinutes": 0.8,
+        "decayPercentage": 10,
+        "increasePercentage": 16,
+        "calculatedDuration": "12-18 min"
+      }
+    ]
+  }
+]
