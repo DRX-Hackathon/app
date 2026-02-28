@@ -1,7 +1,7 @@
 [
   {
     "id": "hydrate",
-    "title": "Beber água (TESTE)",
+    "title": "Beber água",
     "description": "Beba água agora. Meta de hoje: {{calculatedAmount}}.",
     "timerMinutes": 0.5,
     "decayPercentage": 6,
@@ -11,7 +11,7 @@
   },
   {
     "id": "walk",
-    "title": "Caminhada leve (TESTE)",
+    "title": "Caminhada leve",
     "description": "Caminhe por {{calculatedDuration}} minutos. Desbloqueado se vitalidade ≥80%.",
     "timerMinutes": 2,
     "decayPercentage": 8,
@@ -23,7 +23,7 @@
   },
   {
     "id": "stretch",
-    "title": "Alongamento (TESTE)",
+    "title": "Alongamento",
     "description": "Faça alongamentos suaves agora.",
     "timerMinutes": 1.5,
     "decayPercentage": 5,
@@ -32,27 +32,27 @@
   },
   {
     "id": "blood-pressure-check",
-    "title": "Medição de pressão (TESTE)",
+    "title": "Medição de pressão",
     "description": "Meça sua pressão agora. {{frequency}} recomendada.",
     "timerMinutes": 1,
     "decayPercentage": 9,
     "increasePercentage": 14,
     "conditionsAny": ["hypertension"],
-    "calculate": "function(user) { if (user.conditions.includes('hipertensao')) return '3x ao dia (teste acelerado)'; return '1x ao dia'; }"
+    "calculate": "function(user) { if (user.conditions.includes('hipertensao')) return '3x ao dia'; return '1x ao dia'; }"
   },
   {
     "id": "glucose-check",
-    "title": "Controle de glicose (TESTE)",
+    "title": "Controle de glicose",
     "description": "Meça sua glicose agora. {{frequency}} recomendada.",
     "timerMinutes": 1.2,
     "decayPercentage": 10,
     "increasePercentage": 16,
     "conditionsAny": ["diabetes"],
-    "calculate": "function(user) { if (user.conditions.includes('diabetes')) return '3-5x ao dia (teste acelerado)'; return 'Não necessário'; }"
+    "calculate": "function(user) { if (user.conditions.includes('diabetes')) return '3-5x ao dia'; return 'Não necessário'; }"
   },
   {
     "id": "breathing",
-    "title": "Respiração guiada (TESTE)",
+    "title": "Respiração guiada",
     "description": "Respire profundamente por alguns minutos.",
     "timerMinutes": 2.5,
     "decayPercentage": 5,
@@ -61,7 +61,7 @@
   },
   {
     "id": "rest-break",
-    "title": "Pausa de descanso (TESTE)",
+    "title": "Pausa de descanso",
     "description": "Relaxe por {{calculatedDuration}} minutos.",
     "timerMinutes": 2,
     "decayPercentage": 6,

@@ -297,14 +297,19 @@ function createMemoryDeck(): MemoryCard[] {
 export default function MiniGamesScreen() {
   const { addCredits } = useWalk();
 
+  const buildInitialSnake = useCallback(
+    (): Cell[] => [
+      { x: 4, y: 3 },
+      { x: 3, y: 3 },
+      { x: 2, y: 3 },
+    ],
+    [],
+  );
+
   const [screenMode, setScreenMode] = useState<
     "menu" | "snake" | "memory" | "unscramble"
   >("menu");
-  const [snake, setSnake] = useState<Cell[]>([
-    { x: 4, y: 6 },
-    { x: 3, y: 6 },
-    { x: 2, y: 6 },
-  ]);
+  const [snake, setSnake] = useState<Cell[]>(() => buildInitialSnake());
   const [apple, setApple] = useState<Cell>({ x: 8, y: 4 });
   const [direction, setDirection] = useState<Direction>("right");
   const [nextDirection, setNextDirection] = useState<Direction>("right");
@@ -369,28 +374,26 @@ export default function MiniGamesScreen() {
     [addCredits, applesCollected, runRewardGiven],
   );
 
-  const resetSnakeGame = useCallback(() => {
-    const initialSnake = [
-      { x: 4, y: 6 },
-      { x: 3, y: 6 },
-      { x: 2, y: 6 },
-    ];
+  const resetSnakeGame = useCallback(
+    (nextStatus: "idle" | "running" = "idle") => {
+      const initialSnake = buildInitialSnake();
 
-    setSnake(initialSnake);
-    const initialDirection: Direction = "right";
-    setDirection(initialDirection);
-    setNextDirection(initialDirection);
-    directionRef.current = initialDirection;
-    nextDirectionRef.current = initialDirection;
-    setApple(randomApple(initialSnake));
-    setApplesCollected(0);
-    setRunRewardGiven(false);
-    setGameStatus("idle");
-  }, []);
+      setSnake(initialSnake);
+      const initialDirection: Direction = "right";
+      setDirection(initialDirection);
+      setNextDirection(initialDirection);
+      directionRef.current = initialDirection;
+      nextDirectionRef.current = initialDirection;
+      setApple(randomApple(initialSnake));
+      setApplesCollected(0);
+      setRunRewardGiven(false);
+      setGameStatus(nextStatus);
+    },
+    [buildInitialSnake],
+  );
 
   const startSnake = () => {
-    resetSnakeGame();
-    setGameStatus("running");
+    resetSnakeGame("running");
   };
 
   const handleDirection = (next: Direction) => {
@@ -412,8 +415,8 @@ export default function MiniGamesScreen() {
       applyReward("exit");
     }
 
+    resetSnakeGame("idle");
     setScreenMode("menu");
-    setGameStatus("idle");
   };
 
   useEffect(() => {
@@ -1109,7 +1112,10 @@ export default function MiniGamesScreen() {
           <GameCard
             title="Cobrinha"
             icon="game-controller"
-            onPress={() => setScreenMode("snake")}
+            onPress={() => {
+              resetSnakeGame("idle");
+              setScreenMode("snake");
+            }}
           />
         </View>
       </View>

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -61,6 +61,8 @@ export default function WalkScreen() {
   const { step1Name } = useOnboarding();
 
   const [isMapMode, setIsMapMode] = useState(false);
+  const [shouldCenterOnStart, setShouldCenterOnStart] = useState(false);
+  const mapRef = useRef<MapView | null>(null);
 
   const userName = step1Name?.trim() ? `${step1Name.trim()}` : "Você";
   const userXp = Math.round(creditMeters);
@@ -113,6 +115,7 @@ export default function WalkScreen() {
   );
 
   const onStartWalk = async () => {
+    setShouldCenterOnStart(true);
     setIsMapMode(true);
     if (!isTracking) {
       await startTracking();
@@ -123,6 +126,7 @@ export default function WalkScreen() {
     if (isTracking) {
       stopTracking();
     }
+    setShouldCenterOnStart(false);
     setIsMapMode(false);
   };
 
@@ -134,6 +138,23 @@ export default function WalkScreen() {
 
     await startTracking();
   };
+
+  useEffect(() => {
+    if (!isMapMode || !shouldCenterOnStart || !lastPosition || !mapRef.current) {
+      return;
+    }
+
+    mapRef.current.animateToRegion(
+      {
+        latitude: lastPosition.latitude,
+        longitude: lastPosition.longitude,
+        latitudeDelta: 0.008,
+        longitudeDelta: 0.008,
+      },
+      450,
+    );
+    setShouldCenterOnStart(false);
+  }, [isMapMode, lastPosition, shouldCenterOnStart]);
 
   if (!isHydrated) {
     return (
@@ -150,6 +171,7 @@ export default function WalkScreen() {
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <View style={styles.container}>
           <MapView
+            ref={mapRef}
             style={styles.map}
             initialRegion={initialRegion}
             provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}

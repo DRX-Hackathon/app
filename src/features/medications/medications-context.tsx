@@ -158,7 +158,6 @@ export function MedicationsProvider({ children }: { children: ReactNode }) {
     }
 
     void AsyncStorage.setItem(MEDICATIONS_STORAGE_KEY, JSON.stringify(state)).catch(() => {
-      // Ignore storage write failures in runtime.
     });
   }, [isHydrated, state]);
 

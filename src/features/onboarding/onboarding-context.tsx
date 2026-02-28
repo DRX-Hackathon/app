@@ -134,7 +134,6 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     setState((prev) => {
       const nextState = updater(prev);
       void AsyncStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify(nextState)).catch(() => {
-        // Ignore storage write failures and keep in-memory state.
       });
       return nextState;
     });

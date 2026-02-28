@@ -459,7 +459,6 @@ export function MissionsProvider({ children }: { children: ReactNode }) {
     }
 
     void AsyncStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(state)).catch(() => {
-      // Ignore storage failures in runtime.
     });
   }, [isHydrated, state]);
 

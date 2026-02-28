@@ -213,7 +213,6 @@ export function WalkProvider({ children }: { children: ReactNode }) {
     };
 
     void AsyncStorage.setItem(WALK_STORAGE_KEY, JSON.stringify(toPersist)).catch(() => {
-      // Ignore persistence failures in runtime.
     });
   }, [isHydrated, state.creditMeters, state.sessions, state.totalDistanceMeters]);
 
