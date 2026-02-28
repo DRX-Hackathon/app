@@ -91,7 +91,7 @@ export function OnboardingStepOneScreen() {
                 <Image
                   source={require("../../../assets/images/imagevelho.png")}
                   style={styles.avatarImage}
-                  resizeMode="cover"
+                  resizeMode="contain"
                 />
               </View>
             </View>
@@ -203,6 +203,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     width: 136,
     height: 136,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },

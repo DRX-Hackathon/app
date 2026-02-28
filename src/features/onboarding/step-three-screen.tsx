@@ -80,7 +80,7 @@ export function OnboardingStepThreeScreen() {
                 <Image
                   source={require('../../../assets/images/imagevelho.png')}
                   style={styles.avatarImage}
-                  resizeMode="cover"
+                  resizeMode="contain"
                 />
               </View>
               <Text style={styles.title}>Você tem alguma condição crônica?</Text>
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 12,
-    backgroundColor: '#dae4de',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

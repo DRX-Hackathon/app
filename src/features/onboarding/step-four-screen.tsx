@@ -43,7 +43,7 @@ export function OnboardingStepFourScreen() {
           <Image
             source={require('../../../assets/images/imagevelho.png')}
             style={styles.companionImage}
-            resizeMode="cover"
+            resizeMode="contain"
           />
         </View>
 
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     width: 148,
     height: 178,
     borderRadius: 2,
-    backgroundColor: '#1c2a35',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

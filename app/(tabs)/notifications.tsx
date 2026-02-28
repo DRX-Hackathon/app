@@ -1,12 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useMedications } from '@/src/features/medications/medications-context';
-import { useMissions } from '@/src/features/missions/missions-context';
+import { useMedications } from "@/src/features/medications/medications-context";
+import { useMissions } from "@/src/features/missions/missions-context";
 
-type NotificationTone = 'success' | 'pending' | 'neutral';
+type NotificationTone = "success" | "pending" | "neutral";
 
 type NotificationItem = {
   id: string;
@@ -18,7 +18,7 @@ type NotificationItem = {
 };
 
 function pad2(value: number) {
-  return value.toString().padStart(2, '0');
+  return value.toString().padStart(2, "0");
 }
 
 function getTodayKey(date: Date) {
@@ -29,7 +29,7 @@ function isWithinMedicationWindow(
   scheduledHour: number,
   scheduledMinute: number,
   nowHour: number,
-  nowMinute: number
+  nowMinute: number,
 ) {
   const scheduledMinutes = scheduledHour * 60 + scheduledMinute;
   const nowMinutes = nowHour * 60 + nowMinute;
@@ -42,38 +42,39 @@ function isWithinMedicationWindow(
 }
 
 function getToneStyles(tone: NotificationTone) {
-  if (tone === 'success') {
+  if (tone === "success") {
     return {
       card: styles.todayCardSuccess,
       iconWrap: styles.iconWrapSuccess,
-      iconColor: '#24a148',
-      actionIcon: 'checkmark-circle' as const,
-      actionColor: '#24c63a',
+      iconColor: "#24a148",
+      actionIcon: "checkmark-circle" as const,
+      actionColor: "#24c63a",
     };
   }
 
-  if (tone === 'pending') {
+  if (tone === "pending") {
     return {
       card: styles.todayCardPending,
       iconWrap: styles.iconWrapPending,
-      iconColor: '#3acb1b',
-      actionIcon: 'checkmark-circle-outline' as const,
-      actionColor: '#30bf48',
+      iconColor: "#3acb1b",
+      actionIcon: "checkmark-circle-outline" as const,
+      actionColor: "#30bf48",
     };
   }
 
   return {
     card: styles.todayCardPending,
     iconWrap: styles.iconWrapPrevious,
-    iconColor: '#94a1ae',
+    iconColor: "#94a1ae",
     actionIcon: undefined,
-    actionColor: '#94a1ae',
+    actionColor: "#94a1ae",
   };
 }
 
 export default function NotificationsScreen() {
   const { medications } = useMedications();
   const { missions } = useMissions();
+  const [dismissedNotificationIds, setDismissedNotificationIds] = useState<string[]>([]);
 
   const todayNotifications = useMemo(() => {
     const now = new Date();
@@ -90,16 +91,16 @@ export default function NotificationsScreen() {
         medication.hour,
         medication.minute,
         currentHour,
-        currentMinute
+        currentMinute,
       );
 
       if (takenToday) {
         todayItems.push({
           id: `med-success-${medication.id}`,
           title: `Remédio das ${timeLabel}`,
-          subtitle: 'Tomado com sucesso. Muito bem!',
-          icon: 'medical',
-          tone: 'success',
+          subtitle: "Tomado com sucesso. Muito bem!",
+          icon: "medical",
+          tone: "success",
           sortWeight: medication.hour * 60 + medication.minute,
         });
         continue;
@@ -110,8 +111,8 @@ export default function NotificationsScreen() {
           id: `med-pending-${medication.id}`,
           title: `Hora do remédio: ${medication.name}`,
           subtitle: `Janela ativa para ${timeLabel}.`,
-          icon: 'medical',
-          tone: 'pending',
+          icon: "medical",
+          tone: "pending",
           sortWeight: medication.hour * 60 + medication.minute,
         });
       }
@@ -125,9 +126,9 @@ export default function NotificationsScreen() {
       todayItems.push({
         id: `mission-${mission.id}`,
         title: `Hora de ${mission.title.toLowerCase()}`,
-        subtitle: 'Momento de realizar sua atividade.',
-        icon: 'water',
-        tone: 'pending',
+        subtitle: "Momento de realizar sua atividade.",
+        icon: "water",
+        tone: "pending",
         sortWeight: 9999 - mission.remainingMs,
       });
     }
@@ -138,37 +139,68 @@ export default function NotificationsScreen() {
     return orderedToday;
   }, [medications, missions]);
 
+  useEffect(() => {
+    setDismissedNotificationIds((prev) => {
+      const validIds = new Set(todayNotifications.map((item) => item.id));
+      const next = prev.filter((id) => validIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [todayNotifications]);
+
+  const visibleNotifications = useMemo(
+    () =>
+      todayNotifications.filter(
+        (item) => !dismissedNotificationIds.includes(item.id),
+      ),
+    [dismissedNotificationIds, todayNotifications],
+  );
+
+  const dismissNotification = (notificationId: string) => {
+    setDismissedNotificationIds((prev) =>
+      prev.includes(notificationId) ? prev : [...prev, notificationId],
+    );
+  };
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.container}>
         <View style={styles.headerRow}>
-          <Pressable style={styles.backButton}>
-            <Ionicons name="arrow-back" size={22} color="#1f2b38" />
-          </Pressable>
           <Text style={styles.headerTitle}>Centro de Notificações</Text>
-          <View style={styles.headerBadge}>
-            <Ionicons name="diamond" size={18} color="#7ccf7b" />
-          </View>
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.sectionToday}>Hoje</Text>
 
-          {todayNotifications.length === 0 ? (
+          {visibleNotifications.length === 0 ? (
             <View style={styles.emptyTodayCard}>
-              <Text style={styles.emptyTodayTitle}>Sem notificações urgentes agora</Text>
-              <Text style={styles.emptyTodaySubtitle}>Quando der o horário de remédio ou atividade, aparece aqui.</Text>
+              <Text style={styles.emptyTodayTitle}>
+                Sem notificações urgentes agora
+              </Text>
+              <Text style={styles.emptyTodaySubtitle}>
+                Quando der o horário de remédio ou atividade, aparece aqui.
+              </Text>
             </View>
           ) : null}
 
-          {todayNotifications.map((item) => {
+          {visibleNotifications.map((item) => {
             const tone = getToneStyles(item.tone);
 
             return (
-              <View key={item.id} style={[styles.todayCardBase, tone.card]}>
+              <Pressable
+                key={item.id}
+                style={[styles.todayCardBase, tone.card]}
+                onPress={() => dismissNotification(item.id)}
+              >
                 <View style={styles.todayRow}>
                   <View style={[styles.iconWrapBase, tone.iconWrap]}>
-                    <Ionicons name={item.icon} size={24} color={tone.iconColor} />
+                    <Ionicons
+                      name={item.icon}
+                      size={24}
+                      color={tone.iconColor}
+                    />
                   </View>
 
                   <View style={styles.textWrap}>
@@ -177,13 +209,16 @@ export default function NotificationsScreen() {
                   </View>
 
                   {tone.actionIcon ? (
-                    <Ionicons name={tone.actionIcon} size={30} color={tone.actionColor} />
+                    <Ionicons
+                      name={tone.actionIcon}
+                      size={30}
+                      color={tone.actionColor}
+                    />
                   ) : null}
                 </View>
-              </View>
+              </Pressable>
             );
           })}
-
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -193,7 +228,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#eef1ef',
+    backgroundColor: "#eef1ef",
   },
   container: {
     flex: 1,
@@ -201,36 +236,36 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderBottomWidth: 1,
-    borderBottomColor: '#d8e2db',
+    borderBottomColor: "#d8e2db",
     paddingBottom: 10,
   },
   backButton: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#eef3ef',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#eef3ef",
   },
   headerTitle: {
     flex: 1,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 22,
     lineHeight: 26,
-    color: '#1f2b38',
-    fontWeight: '800',
+    color: "#1f2b38",
+    fontWeight: "800",
   },
   headerBadge: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#e1f3de',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#e1f3de",
   },
   scrollContent: {
     paddingTop: 12,
@@ -240,28 +275,28 @@ const styles = StyleSheet.create({
   sectionToday: {
     fontSize: 20,
     lineHeight: 24,
-    color: '#3acb1b',
-    fontWeight: '800',
+    color: "#3acb1b",
+    fontWeight: "800",
     marginBottom: 4,
   },
   emptyTodayCard: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#d8e8d8',
-    backgroundColor: '#f8fbf8',
+    borderColor: "#d8e8d8",
+    backgroundColor: "#f8fbf8",
     padding: 14,
     marginBottom: 4,
   },
   emptyTodayTitle: {
     fontSize: 16,
-    color: '#2d3b47',
-    fontWeight: '700',
+    color: "#2d3b47",
+    fontWeight: "700",
   },
   emptyTodaySubtitle: {
     marginTop: 3,
     fontSize: 13,
-    color: '#647186',
-    fontWeight: '600',
+    color: "#647186",
+    fontWeight: "600",
   },
   todayCardBase: {
     borderRadius: 22,
@@ -270,33 +305,33 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   todayCardPending: {
-    borderColor: '#cfe8c6',
-    backgroundColor: '#f7fbf5',
+    borderColor: "#cfe8c6",
+    backgroundColor: "#f7fbf5",
   },
   todayCardSuccess: {
-    borderColor: '#30bf48',
-    backgroundColor: '#e8f7e6',
+    borderColor: "#30bf48",
+    backgroundColor: "#e8f7e6",
   },
   todayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   iconWrapBase: {
     width: 56,
     height: 56,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconWrapPending: {
-    backgroundColor: '#d7f2d1',
+    backgroundColor: "#d7f2d1",
   },
   iconWrapSuccess: {
-    backgroundColor: '#c9efc6',
+    backgroundColor: "#c9efc6",
   },
   iconWrapPrevious: {
-    backgroundColor: '#e8edf2',
+    backgroundColor: "#e8edf2",
   },
   textWrap: {
     flex: 1,
@@ -304,14 +339,14 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 21,
     lineHeight: 24,
-    color: '#1f2b38',
-    fontWeight: '800',
+    color: "#1f2b38",
+    fontWeight: "800",
   },
   cardSubtitle: {
     marginTop: 3,
     fontSize: 16,
     lineHeight: 20,
-    color: '#506073',
-    fontWeight: '600',
+    color: "#506073",
+    fontWeight: "600",
   },
 });

@@ -29,6 +29,7 @@ type MedicationsContextValue = {
   medications: Medication[];
   addMedication: (input: { name: string; hour: number; minute?: number; quantity: number }) => void;
   takeMedicationNow: (medicationId: string) => { ok: boolean; message: string };
+  deleteMedication: (medicationId: string) => void;
   resetMedications: () => void;
 };
 
@@ -230,15 +231,29 @@ export function MedicationsProvider({ children }: { children: ReactNode }) {
     setState(initialState);
   }, []);
 
+  const deleteMedication = useCallback((medicationId: string) => {
+    setState((prev) => ({
+      medications: prev.medications.filter((item) => item.id !== medicationId),
+    }));
+  }, []);
+
   const value = useMemo<MedicationsContextValue>(
     () => ({
       isHydrated,
       medications: state.medications,
       addMedication,
       takeMedicationNow,
+      deleteMedication,
       resetMedications,
     }),
-    [addMedication, isHydrated, resetMedications, state.medications, takeMedicationNow]
+    [
+      addMedication,
+      deleteMedication,
+      isHydrated,
+      resetMedications,
+      state.medications,
+      takeMedicationNow,
+    ]
   );
 
   return <MedicationsContext.Provider value={value}>{children}</MedicationsContext.Provider>;

@@ -1,10 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ActivityIndicator,
+  Animated,
   Alert,
   Image,
   Modal,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -112,6 +121,73 @@ function isWithinThirtyMinutesWindow(
   return delta >= -30 && delta <= 30;
 }
 
+type MedicationSwipeCardProps = {
+  onDelete: () => void;
+  children: ReactNode;
+};
+
+function MedicationSwipeCard({ onDelete, children }: MedicationSwipeCardProps) {
+  const translateX = useRef(new Animated.Value(0)).current;
+  const deletedRef = useRef(false);
+
+  const resetPosition = useCallback(() => {
+    Animated.spring(translateX, {
+      toValue: 0,
+      useNativeDriver: true,
+      speed: 20,
+      bounciness: 6,
+    }).start();
+  }, [translateX]);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gestureState) =>
+          Math.abs(gestureState.dx) > 8 &&
+          Math.abs(gestureState.dx) > Math.abs(gestureState.dy),
+        onPanResponderMove: (_, gestureState) => {
+          const next = Math.min(0, Math.max(-110, gestureState.dx));
+          translateX.setValue(next);
+        },
+        onPanResponderRelease: (_, gestureState) => {
+          if (gestureState.dx <= -75) {
+            Animated.timing(translateX, {
+              toValue: -420,
+              duration: 180,
+              useNativeDriver: true,
+            }).start(({ finished }) => {
+              if (finished && !deletedRef.current) {
+                deletedRef.current = true;
+                onDelete();
+              }
+            });
+            return;
+          }
+
+          resetPosition();
+        },
+        onPanResponderTerminate: resetPosition,
+      }),
+    [onDelete, resetPosition, translateX],
+  );
+
+  return (
+    <View style={styles.swipeCardContainer}>
+      <View style={styles.swipeDeleteAction}>
+        <Ionicons name="trash" size={22} color="#ffffff" />
+        <Text style={styles.swipeDeleteText}>Excluir</Text>
+      </View>
+
+      <Animated.View
+        style={[styles.swipeCardAnimated, { transform: [{ translateX }] }]}
+        {...panResponder.panHandlers}
+      >
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
 export default function HomeScreen() {
   const {
     isHydrated,
@@ -125,6 +201,7 @@ export default function HomeScreen() {
     isHydrated: medicationsHydrated,
     medications,
     addMedication,
+    deleteMedication,
     takeMedicationNow,
   } = useMedications();
 
@@ -191,6 +268,10 @@ export default function HomeScreen() {
     Alert.alert(result.ok ? "Remédio" : "Atenção", result.message);
   };
 
+  const onDeleteMedication = (medicationId: string) => {
+    deleteMedication(medicationId);
+  };
+
   if (!isHydrated || !medicationsHydrated) {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -230,9 +311,13 @@ export default function HomeScreen() {
 
           <View style={styles.avatarPlaceholder}>
             <Image
-              source={require("../../assets/images/imagevelho.png")}
+              source={
+                vitality <= 0
+                  ? require("../../assets/images/caixao.png")
+                  : require("../../assets/images/imagevelho.png")
+              }
               style={styles.avatarImage}
-              resizeMode="cover"
+              resizeMode="contain"
             />
           </View>
         </View>
@@ -255,48 +340,52 @@ export default function HomeScreen() {
             const alreadyTakenToday = medication.lastTakenDateKey === todayKey;
 
             return (
-              <Pressable
+              <MedicationSwipeCard
                 key={medication.id}
-                style={styles.medicationCard}
-                onPress={() => onTakeMedication(medication.id)}
+                onDelete={() => onDeleteMedication(medication.id)}
               >
-                <View style={styles.medicationTopRow}>
-                  <View style={styles.medicationIconWrap}>
-                    <Ionicons name="medical" size={24} color="#3f8f5f" />
-                  </View>
-                  <View style={styles.medicationTitleWrap}>
-                    <Text style={styles.medicationTitle}>
-                      {medication.name}
-                    </Text>
-                    <Text style={styles.medicationStatus}>
-                      {alreadyTakenToday
-                        ? "Dose de hoje registrada"
-                        : canTakeNow
-                          ? "Disponível para tomar agora"
-                          : `Tomar às ${pad2(medication.hour)}:${pad2(medication.minute)}`}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.medicationInfoRow}>
-                  <View style={styles.medicationInfoBox}>
-                    <Text style={styles.medicationInfoLabel}>HORÁRIO</Text>
-                    <Text style={styles.medicationInfoValue}>
-                      {pad2(medication.hour)}:{pad2(medication.minute)}
-                    </Text>
+                <Pressable
+                  style={styles.medicationCard}
+                  onPress={() => onTakeMedication(medication.id)}
+                >
+                  <View style={styles.medicationTopRow}>
+                    <View style={styles.medicationIconWrap}>
+                      <Ionicons name="medical" size={24} color="#3f8f5f" />
+                    </View>
+                    <View style={styles.medicationTitleWrap}>
+                      <Text style={styles.medicationTitle}>
+                        {medication.name}
+                      </Text>
+                      <Text style={styles.medicationStatus}>
+                        {alreadyTakenToday
+                          ? "Dose de hoje registrada"
+                          : canTakeNow
+                            ? "Disponível para tomar agora"
+                            : `Tomar às ${pad2(medication.hour)}:${pad2(medication.minute)}`}
+                      </Text>
+                    </View>
                   </View>
 
-                  <View style={styles.medicationInfoBox}>
-                    <Text style={styles.medicationInfoLabel}>DOSE</Text>
-                    <Text style={styles.medicationInfoValue}>
-                      {medication.quantity}
-                    </Text>
-                    <Text style={styles.medicationInfoSuffix}>
-                      {medication.quantity > 1 ? "comprimidos" : "comprimido"}
-                    </Text>
+                  <View style={styles.medicationInfoRow}>
+                    <View style={styles.medicationInfoBox}>
+                      <Text style={styles.medicationInfoLabel}>HORÁRIO</Text>
+                      <Text style={styles.medicationInfoValue}>
+                        {pad2(medication.hour)}:{pad2(medication.minute)}
+                      </Text>
+                    </View>
+
+                    <View style={styles.medicationInfoBox}>
+                      <Text style={styles.medicationInfoLabel}>DOSE</Text>
+                      <Text style={styles.medicationInfoValue}>
+                        {medication.quantity}
+                      </Text>
+                      <Text style={styles.medicationInfoSuffix}>
+                        {medication.quantity > 1 ? "comprimidos" : "comprimido"}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </Pressable>
+                </Pressable>
+              </MedicationSwipeCard>
             );
           })}
 
@@ -592,7 +681,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: "#cfd6dc",
-    backgroundColor: "#e4e9ed",
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -618,6 +707,30 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 100,
     gap: 10,
+  },
+  swipeCardContainer: {
+    position: "relative",
+    borderRadius: 20,
+    overflow: "hidden",
+  },
+  swipeCardAnimated: {
+    borderRadius: 20,
+  },
+  swipeDeleteAction: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: 96,
+    backgroundColor: "#d9534f",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
+  swipeDeleteText: {
+    color: "#ffffff",
+    fontSize: 13,
+    fontWeight: "700",
   },
   medicationCard: {
     borderRadius: 20,
